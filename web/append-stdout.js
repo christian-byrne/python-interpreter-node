@@ -26,6 +26,10 @@ export function appendStdoutWidget(node, liteGraph, data) {
             console.debug(`[onExecuted handler] No existing ${nodeConfig.stdoutErrId} widgets found. Nothing to remove...`);
         }
         const outputWidget = ComfyWidgets["STRING"](node, nodeConfig.stdoutErrId, ["STRING", { multiline: true }], app).widget;
+        // Display only: keep the printed output out of the queued prompt. Sent as
+        // an input, it changes the node's cache key whenever the output changes,
+        // so ComfyUI re-runs the node and everything downstream of it.
+        outputWidget.options = Object.assign({}, outputWidget.options, { serialize: false });
         outputWidget.value = data.text.join("");
         liteGraph.setDirtyCanvas(true, true);
     });
